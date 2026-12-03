@@ -11,7 +11,7 @@ and moves existing personal caches into the shared one without copying data.
 ## Install (admin, once per machine)
 
 ```bash
-git clone https://github.com/<owner>/hf-shared && cd hf-shared
+git clone https://github.com/mgoin/hf-shared && cd hf-shared
 sudo vi etc/shared-data.conf      # optional: group, cache path, scan roots
 sudo ./install.sh                 # idempotent; re-run to upgrade
 for u in $(ls /home); do id "$u" >/dev/null 2>&1 && sudo usermod -aG hf "$u"; done
