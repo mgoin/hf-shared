@@ -1,0 +1,33 @@
+name: Release
+
+# Push a tag like v0.2.0 (matching src/hf_shared/__init__.py) to publish a release with
+# the prebuilt zipapp and an install tarball.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the tag matches the package version
+        run: |
+          version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/hf_shared/__init__.py)
+          test "v$version" = "$GITHUB_REF_NAME"
+      - run: scripts/build.sh dist/hf-shared
+      - name: Bundle the installer
+        run: |
+          name=hf-shared-${GITHUB_REF_NAME#v}
+          mkdir "$name"
+          cp -r install.sh uninstall.sh dist sbin systemd etc docs README.md CHANGELOG.md LICENSE "$name/"
+          tar czf "$name.tar.gz" "$name"
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/hf-shared
+            hf-shared-*.tar.gz
+          generate_release_notes: true

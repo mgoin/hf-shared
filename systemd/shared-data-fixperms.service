@@ -1,0 +1,8 @@
+[Unit]
+Description=Repair group-shared permissions under SHARED_DIRS (/etc/shared-data.conf)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/shared-data-fixperms
+Nice=19
+IOSchedulingClass=idle

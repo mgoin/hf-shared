@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hf-shared"
+description = "Share one Hugging Face hub cache between every user on a machine"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.9"
+# Runtime is stdlib only: it ships as a zipapp run by the system python3, often as root.
+dependencies = []
+dynamic = ["version"]
+
+[project.scripts]
+hf-shared = "hf_shared.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff", "shellcheck-py"]
+
+[tool.hatch.version]
+path = "src/hf_shared/__init__.py"
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

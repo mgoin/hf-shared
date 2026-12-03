@@ -1,0 +1,35 @@
+#!/bin/bash
+# Repair group-shared permissions under every SHARED_DIRS entry. Runs as root
+# from shared-data-fixperms.timer. Fixes files that bypassed the default ACL:
+# moved in with mv/rsync -a, created by old huggingface_hub (<1.4) or mkstemp.
+set -uo pipefail
+
+CONF=${SHARED_DATA_CONF:-/etc/shared-data.conf}
+# shellcheck source=/dev/null
+source "$CONF"
+
+rc=0
+for d in $SHARED_DIRS; do
+    if [ ! -d "$d" ]; then
+        echo "shared-data-fixperms: skipping missing $d" >&2
+        continue
+    fi
+    d=$(realpath "$d")
+    # The huggingface_hub (2.x) cache-wide blob store is read-only by design.
+    keep_ro=()
+    if [ -e "$d/blobs/.huggingface-shared-blobs" ]; then
+        keep_ro=(! -path "$d/blobs/*")
+    fi
+
+    find "$d" -xdev ! -type l ! -group "$SHARED_GROUP" \
+        -exec chgrp "$SHARED_GROUP" {} + || rc=1
+    # Directories: group rwx, setgid so new entries keep the group, and a default
+    # ACL so new files are group-writable regardless of the creator's umask.
+    find "$d" -xdev -type d ! -perm -2070 \
+        -exec chmod g+rwxs {} + \
+        -exec setfacl -d -m u::rwx,g::rwx,o::rx {} + || rc=1
+    find "$d" -xdev -type f ! -perm -g=r -exec chmod g+r {} + || rc=1
+    find "$d" -xdev -type f ! -perm -g=w "${keep_ro[@]}" \
+        -exec chmod g+w {} + || rc=1
+done
+exit $rc
