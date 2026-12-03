@@ -41,23 +41,44 @@ def same_path(a: Path, b: Path) -> bool:
         return False
 
 
-def mount_of(path: Path) -> tuple[str, str]:
-    """(mount point, filesystem type) holding path, from /proc/mounts."""
+def mount_of(path: Path) -> tuple[str, str, set[str]]:
+    """(mount point, filesystem type, mount options) holding path, from /proc/mounts."""
     real = os.path.realpath(path)
-    best = ("/", "?")
+    best: tuple[str, str, set[str]] = ("/", "?", set())
     try:
         with open("/proc/mounts") as f:
             for line in f:
                 parts = line.split()
-                if len(parts) < 3:
+                if len(parts) < 4:
                     continue
                 mnt = parts[1].replace("\\040", " ")
                 inside = real == mnt or real.startswith(mnt.rstrip("/") + "/")
                 if inside and len(mnt) >= len(best[0]):
-                    best = (mnt, parts[2])
+                    best = (mnt, parts[2], set(parts[3].split(",")))
     except OSError:
         pass
     return best
+
+
+def last_used(repo: Path) -> float:
+    """Newest read or write time of any file in the repo's snapshots.
+
+    Loading a model reads (or mmaps) its files, which updates their access time unless
+    the filesystem is mounted noatime; relatime records it at most once a day.
+    """
+    newest = 0.0
+    for f in snapshot_files(repo):
+        try:
+            st = f.stat()
+        except OSError:
+            continue
+        newest = max(newest, st.st_atime, st.st_mtime)
+    if not newest:
+        try:
+            newest = repo.stat().st_mtime
+        except OSError:
+            pass
+    return newest
 
 
 def is_repo_dir(p: Path) -> bool:

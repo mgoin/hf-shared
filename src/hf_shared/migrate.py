@@ -201,7 +201,7 @@ def describe_source(src: Path, n: int, same_fs: bool) -> str:
     where = f"{src} -> {real}" if real != src else str(src)
     if same_fs:
         return f"{where}  ({n} repos; same filesystem: hardlinked, no extra space)"
-    mnt, fstype = mount_of(real)
+    mnt, fstype, _ = mount_of(real)
     return (
         f"{where}  ({n} repos; on {fstype} at {mnt}, not the shared cache's filesystem: "
         "new data must be copied)"

@@ -57,6 +57,7 @@ hf-shared migrate ~/.cache/huggingface --apply   # do it
 
 ```bash
 hf-shared report                                 # largest repos, who downloaded them
+hf-shared report --stale 30                      # what nobody has used in a month
 hf cache ls --sort size --limit 20
 hf cache rm model/<org>/<name>                   # anyone in the group can delete
 ```

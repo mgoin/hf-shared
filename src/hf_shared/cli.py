@@ -56,6 +56,12 @@ def build_parser() -> argparse.ArgumentParser:
     r = sub.add_parser("report", help="duplicates across caches and the largest shared repos")
     r.add_argument("--root", nargs="+", help="where to look for caches (default: SCAN_ROOTS)")
     r.add_argument("--top", type=int, default=15)
+    r.add_argument(
+        "--stale",
+        type=int,
+        metavar="DAYS",
+        help="instead list repos nobody has read or written in DAYS days, largest first",
+    )
     r.set_defaults(func=report.run)
     return p
 

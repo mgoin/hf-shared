@@ -1,6 +1,7 @@
 import os
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
@@ -73,3 +74,60 @@ def test_report_ignores_empty_stub_duplicates(site, capsys):
     main(["report"])
 
     assert "duplicated repos: 0" in capsys.readouterr().out
+
+
+DAY = 86400
+
+
+def age(repo, atime_days, mtime_days=None):
+    """Set every blob's last read (and write) time to that many days ago."""
+    now = time.time()
+    mtime_days = atime_days if mtime_days is None else mtime_days
+    for blob in (repo / "blobs").iterdir():
+        os.utime(blob, (now - atime_days * DAY, now - mtime_days * DAY))
+
+
+def test_stale_lists_unused_repos_across_personal_and_shared_caches(site, capsys):
+    home = site.homes / "alice" / ".cache" / "huggingface" / "hub"
+    age(make_repo(home, "org/old", {"w": b"o" * 70}), 60)
+    make_repo(home, "org/fresh", {"w": b"f" * 10})
+    age(make_repo(site.shared, "org/old-shared", {"w": b"s" * 30}), 45)
+
+    assert main(["report", "--stale", "30"]) == 0
+
+    out = capsys.readouterr().out.split("in 30+ days")[1]
+    assert ": 2, using 100 B" in out
+    assert "model/org/old " in out and "model/org/old-shared" in out
+    assert "org/fresh" not in out
+    assert "<- shared" in out
+    assert f"hf cache rm --cache-dir {site.shared} model/org/old-shared" in out
+
+
+def test_stale_counts_a_recent_read_as_use(site, capsys):
+    """An old download that someone loaded yesterday is not stale."""
+    home = site.homes / "alice" / ".cache" / "huggingface" / "hub"
+    age(make_repo(home, "org/loaded", {"w": b"l"}), atime_days=1, mtime_days=90)
+
+    main(["report", "--stale", "30"])
+
+    assert "in 30+ days: 0" in capsys.readouterr().out
+
+
+def test_stale_warns_when_reads_are_not_recorded(site, capsys, monkeypatch):
+    monkeypatch.setattr("hf_shared.report.mount_of", lambda p: ("/", "ext4", {"rw", "noatime"}))
+    main(["report", "--stale", "30"])
+    assert "mounted noatime" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "dir_name, expected",
+    [
+        ("models--Qwen--Qwen3-8B", "model/Qwen/Qwen3-8B"),
+        ("datasets--openai--gsm8k", "dataset/openai/gsm8k"),
+        ("datasets--gsm8k", "dataset/gsm8k"),
+    ],
+)
+def test_repo_id_matches_hf_cache_rm(dir_name, expected):
+    from hf_shared.report import repo_id
+
+    assert repo_id(dir_name) == expected

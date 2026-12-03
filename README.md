@@ -39,7 +39,8 @@ See [docs/users.md](docs/users.md) for the full user guide.
 |---|---|
 | `hf-shared doctor` | Checks group membership, `HF_HUB_CACHE`/`HF_HOME`, finds venvs with `huggingface_hub` < 1.4 and personal caches still to migrate. Exits 1 if anything needs fixing. |
 | `hf-shared migrate SRC... [--apply] [--copy] [--keep-source] [--repo ID]` | Moves personal caches (hub dir or `HF_HOME`) into the shared cache. Plans everything first and changes nothing on a dry run. On the shared cache's filesystem it hardlinks, so it costs no space or time. From another filesystem (an NFS-backed home, say) it only frees repos the shared cache already has, unless `--copy` is given; it refuses a copy that would leave less than 5% of the shared disk free. Every file is checked before the source is deleted, and an interrupted copy leaves no partial files. |
-| `hf-shared report [--root DIR...] [--top N]` | Lists every cache under `SCAN_ROOTS`, repos stored more than once with the space they waste, and the largest repos in the shared cache. Run as root to see everyone's caches. |
+| `hf-shared report [--root DIR...] [--top N]` | Lists the shared cache and every cache under `SCAN_ROOTS`, repos stored more than once with the space they waste, and the largest repos in the shared cache. Run as root to see everyone's caches. |
+| `hf-shared report --stale DAYS` | Instead lists repos nobody has read or written in `DAYS` days, largest first, with who downloaded each, totals per owner and the `hf cache rm` command for each. Loading a model counts as a read. Needs access times (`relatime`, the Linux default); warns on `noatime` mounts. |
 
 ## Configuration
 
@@ -95,5 +96,4 @@ matching `vX.Y.Z` tag. CI builds the zipapp and the install tarball.
 
 - Detect models stored as plain folders (`hf download --local-dir`, copied checkpoints) that
   duplicate a cached repo, and offer to replace them with a link to the shared snapshot.
-- `report --stale 30d`: models nobody has read in a month, from access times (needs `relatime`).
 - `report --json` for dashboards and alerts.

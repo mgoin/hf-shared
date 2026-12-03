@@ -14,6 +14,11 @@
 - `report` shows who downloaded a shared repo from its files' owner, not the repo
   directory, which reads "root" after an admin migration.
 - `report` no longer lists empty stub repos (refs, no files) as duplicates.
+- New `report --stale DAYS`: repos nobody has read or written in DAYS days across the shared
+  and personal caches, largest first, with owners, per-owner totals and delete commands. Warns
+  when a cache's filesystem is mounted `noatime`.
+- `report` always includes the shared cache, so a personal copy of a repo that is already
+  shared shows up as a duplicate.
 
 ## 0.1.0
 
