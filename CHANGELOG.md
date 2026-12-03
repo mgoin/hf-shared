@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- `migrate` plans every repo before changing anything, then applies.
+- From another filesystem, `migrate` no longer copies by default: it frees the repos the shared
+  cache already has and leaves the rest in place. `--copy` copies them. Previously it silently
+  copied everything, which can move terabytes from a roomy network mount onto a full local disk.
+- `migrate` refuses a copy that would leave less than 5% of the shared disk free, before
+  touching anything.
+- An interrupted copy (Ctrl-C) no longer leaves `*.migrate.incomplete` files behind.
+- `migrate` names the source's filesystem and mount point, and where a symlinked cache really
+  lives, instead of just "other filesystem".
+
 ## 0.1.0
 
 First release as a standalone project, from the `shared-data-setup` bundle used on the first

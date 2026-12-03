@@ -39,6 +39,12 @@ def build_parser() -> argparse.ArgumentParser:
     m.add_argument("--apply", action="store_true", help="actually move files (default: dry run)")
     m.add_argument("--keep-source", action="store_true", help="leave the source cache in place")
     m.add_argument(
+        "--copy",
+        action="store_true",
+        help="also copy repos from other filesystems onto the shared disk (default: only free "
+        "the ones already shared)",
+    )
+    m.add_argument(
         "--repo",
         action="append",
         metavar="ID",

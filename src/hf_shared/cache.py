@@ -41,6 +41,25 @@ def same_path(a: Path, b: Path) -> bool:
         return False
 
 
+def mount_of(path: Path) -> tuple[str, str]:
+    """(mount point, filesystem type) holding path, from /proc/mounts."""
+    real = os.path.realpath(path)
+    best = ("/", "?")
+    try:
+        with open("/proc/mounts") as f:
+            for line in f:
+                parts = line.split()
+                if len(parts) < 3:
+                    continue
+                mnt = parts[1].replace("\\040", " ")
+                inside = real == mnt or real.startswith(mnt.rstrip("/") + "/")
+                if inside and len(mnt) >= len(best[0]):
+                    best = (mnt, parts[2])
+    except OSError:
+        pass
+    return best
+
+
 def is_repo_dir(p: Path) -> bool:
     return REPO_RE.fullmatch(p.name) is not None and p.is_dir() and not p.is_symlink()
 

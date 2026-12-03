@@ -44,7 +44,10 @@ hf-shared migrate ~/.cache/huggingface --apply   # do it
 
 - Models already in the shared cache are dropped from your copy, which frees that space.
 - Other models are hardlinked in if they're on the same disk as the shared cache (instant, no
-  extra space), or copied if they're on another filesystem.
+  extra space).
+- If your cache is on another filesystem (for example your home links to a network mount), only
+  the models the shared cache already has are freed; the rest stay where they are. Add `--copy`
+  to copy them onto the shared disk. It refuses if they won't fit, and tells you how much is needed.
 - Every file is checked before your copy is deleted. `--keep-source` leaves your copy in place;
   on the same disk the two copies share their disk blocks, so keeping it costs nothing.
 - `--repo org/name` (repeatable) migrates only those repos.

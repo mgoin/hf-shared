@@ -38,7 +38,7 @@ See [docs/users.md](docs/users.md) for the full user guide.
 | Command | What it does |
 |---|---|
 | `hf-shared doctor` | Checks group membership, `HF_HUB_CACHE`/`HF_HOME`, finds venvs with `huggingface_hub` < 1.4 and personal caches still to migrate. Exits 1 if anything needs fixing. |
-| `hf-shared migrate SRC... [--apply] [--keep-source] [--repo ID]` | Moves personal caches (hub dir or `HF_HOME`) into the shared cache. Hardlinks on the same filesystem, so it costs no space or time; copies otherwise. Repos already shared are dropped from the source. Every file is checked before the source is deleted. |
+| `hf-shared migrate SRC... [--apply] [--copy] [--keep-source] [--repo ID]` | Moves personal caches (hub dir or `HF_HOME`) into the shared cache. Plans everything first and changes nothing on a dry run. On the shared cache's filesystem it hardlinks, so it costs no space or time. From another filesystem (an NFS-backed home, say) it only frees repos the shared cache already has, unless `--copy` is given; it refuses a copy that would leave less than 5% of the shared disk free. Every file is checked before the source is deleted, and an interrupted copy leaves no partial files. |
 | `hf-shared report [--root DIR...] [--top N]` | Lists every cache under `SCAN_ROOTS`, repos stored more than once with the space they waste, and the largest repos in the shared cache. Run as root to see everyone's caches. |
 
 ## Configuration
