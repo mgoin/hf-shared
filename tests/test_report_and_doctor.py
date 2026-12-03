@@ -61,3 +61,15 @@ def test_fixperms_makes_shared_dirs_group_writable(site):
     assert f.stat().st_mode & 0o060 == 0o060
     acl = subprocess.run(["getfacl", "-p", str(d)], capture_output=True, text=True).stdout
     assert "default:group::rwx" in acl
+
+
+def test_report_ignores_empty_stub_duplicates(site, capsys):
+    """A repo dir with refs but no files (an aborted download) is not a redundant copy."""
+    for user in ("alice", "bob"):
+        hub = site.homes / user / ".cache" / "huggingface" / "hub"
+        (hub / "models--org--stub" / "refs").mkdir(parents=True)
+    make_repo(site.homes / "alice" / ".cache" / "huggingface" / "hub", "org/real", {"w": b"r"})
+
+    main(["report"])
+
+    assert "duplicated repos: 0" in capsys.readouterr().out

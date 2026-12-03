@@ -13,6 +13,7 @@ from hf_shared.cache import (
     human,
     owner,
     repo_dirs,
+    repo_owner,
     repo_size,
     same_path,
     search_tops,
@@ -45,8 +46,9 @@ def run(args: argparse.Namespace) -> int:
 
     dups = []
     for name, copies in by_repo.items():
-        if len(copies) > 1:
-            sizes = sorted(s for s, _ in copies)
+        sizes = sorted(s for s, _ in copies)
+        # Empty stubs (refs only, no files) aren't real copies.
+        if len(copies) > 1 and sum(sizes) - sizes[-1] > 0:
             dups.append((sum(sizes) - sizes[-1], name, copies))
     dups.sort(reverse=True)
     waste = human(sum(d[0] for d in dups))
@@ -60,7 +62,7 @@ def run(args: argparse.Namespace) -> int:
         for repo in repo_dirs(shared):
             snaps = repo / "snapshots"
             mtime = snaps.stat().st_mtime if snaps.exists() else repo.stat().st_mtime
-            rows.append((repo_size(repo), repo.name, owner(repo), mtime))
+            rows.append((repo_size(repo), repo.name, repo_owner(repo), mtime))
         rows.sort(reverse=True)
         print("\nlargest repos in the shared cache (downloaded by, last new revision):")
         for size, name, who, mtime in rows[: args.top]:

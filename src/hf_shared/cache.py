@@ -114,6 +114,28 @@ def repo_size(repo: Path) -> int:
     return total
 
 
+def repo_owner(repo: Path) -> str:
+    """Who downloaded the repo: the owner of its largest file.
+
+    The repo directory is no guide, since an admin migration creates it as root, but
+    hardlinked blobs keep the owner of the original download.
+    """
+    largest = None
+    for f in snapshot_files(repo):
+        try:
+            st = f.stat()
+        except OSError:
+            continue
+        if largest is None or st.st_size > largest.st_size:
+            largest = st
+    if largest is None:
+        return owner(repo)
+    try:
+        return pwd.getpwuid(largest.st_uid).pw_name
+    except KeyError:
+        return str(largest.st_uid)
+
+
 def walk_limited(top: Path, max_depth: int):
     """os.walk with a depth limit; yields (dir, subdir names) and lets callers prune."""
     top_depth = len(top.parts)

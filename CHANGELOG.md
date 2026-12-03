@@ -11,6 +11,9 @@
 - An interrupted copy (Ctrl-C) no longer leaves `*.migrate.incomplete` files behind.
 - `migrate` names the source's filesystem and mount point, and where a symlinked cache really
   lives, instead of just "other filesystem".
+- `report` shows who downloaded a shared repo from its files' owner, not the repo
+  directory, which reads "root" after an admin migration.
+- `report` no longer lists empty stub repos (refs, no files) as duplicates.
 
 ## 0.1.0
 
