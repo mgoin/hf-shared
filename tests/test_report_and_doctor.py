@@ -100,7 +100,7 @@ def test_stale_lists_unused_repos_across_personal_and_shared_caches(site, capsys
     assert "model/org/old " in out and "model/org/old-shared" in out
     assert "org/fresh" not in out
     assert "<- shared" in out
-    assert f"hf cache rm --cache-dir {site.shared} model/org/old-shared" in out
+    assert str(site.shared / "models--org--old-shared") in out.split("delete the ones")[1]
 
 
 def test_stale_counts_a_recent_read_as_use(site, capsys):

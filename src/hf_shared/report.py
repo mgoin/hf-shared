@@ -68,9 +68,13 @@ def print_stale(caches: list[Path], shared: Path, days: int, top: int) -> None:
     if by_owner:
         ranked = sorted(by_owner.items(), key=lambda kv: sum(kv[1]), reverse=True)
         print("\nby owner: " + ", ".join(f"{w} {human(sum(s))} ({len(s)})" for w, s in ranked))
-        print("\ndelete with:")
-        for _, _, _, repo, cache in rows[:top]:
-            print(f"  hf cache rm --cache-dir {cache} {repo_id(repo.name)}")
+        shown = rows[:top]
+        sudo = os.geteuid() != 0 and any(
+            not os.access(cache, os.W_OK | os.X_OK) for *_, cache in shown
+        )
+        paths = " \\\n    ".join(str(repo) for *_, repo, _ in shown)
+        print("\ndelete the ones listed above with:")
+        print(f"  {'sudo ' if sudo else ''}hf-shared rm \\\n    {paths}")
 
 
 def run(args: argparse.Namespace) -> int:
@@ -128,5 +132,5 @@ def run(args: argparse.Namespace) -> int:
         print("\nlargest repos in the shared cache (downloaded by, last new revision):")
         for size, name, who, mtime in rows[: args.top]:
             print(f"  {human(size):>9}  {name:<60} {who:<22} {day(mtime)}")
-        print(f"\ndelete with: hf cache rm --cache-dir {shared} <repo id>")
+        print("\ndelete with: hf-shared rm <org/name>   (e.g. hf-shared rm Qwen/Qwen3-8B)")
     return 0

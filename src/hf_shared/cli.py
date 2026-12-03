@@ -3,6 +3,8 @@
   hf-shared doctor              check your environment and find personal caches
   hf-shared migrate SRC [...]   move personal caches into the shared cache
   hf-shared report              duplicates across caches and the largest shared repos
+  hf-shared report --stale 30   repos nobody has used in 30 days
+  hf-shared rm REPO [...]       delete repos (works under sudo, no hf CLI needed)
 
 Site settings live in /etc/shared-data.conf (override with SHARED_DATA_CONF).
 """
@@ -11,7 +13,7 @@ from __future__ import annotations
 
 import argparse
 
-from hf_shared import __version__, doctor, migrate, report
+from hf_shared import __version__, doctor, migrate, report, rm
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -63,6 +65,18 @@ def build_parser() -> argparse.ArgumentParser:
         help="instead list repos nobody has read or written in DAYS days, largest first",
     )
     r.set_defaults(func=report.run)
+
+    x = sub.add_parser(
+        "rm", help="delete repos from a cache (what `hf cache rm` does, without needing hf)"
+    )
+    x.add_argument(
+        "repos",
+        nargs="+",
+        metavar="REPO",
+        help="repo directory (as report prints it), or a repo id like org/name or "
+        "dataset/org/name to delete from the shared cache",
+    )
+    x.set_defaults(func=rm.run)
     return p
 
 

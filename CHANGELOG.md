@@ -17,6 +17,10 @@
 - New `report --stale DAYS`: repos nobody has read or written in DAYS days across the shared
   and personal caches, largest first, with owners, per-owner totals and delete commands. Warns
   when a cache's filesystem is mounted `noatime`.
+- New `hf-shared rm REPO...`: deletes repos by path or by `org/name` in the shared cache,
+  without the `hf` CLI, so it works under `sudo`. Cleans up locks and, for hub 2.x caches,
+  blobs only that repo used. `report` now prints `hf-shared rm` commands, and `--stale`
+  prints one command covering every repo it lists.
 - `report` always includes the shared cache, so a personal copy of a repo that is already
   shared shows up as a duplicate.
 
